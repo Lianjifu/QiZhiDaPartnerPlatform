@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { ShieldCheck, Sun, Moon, Bot, Gauge, ScrollText, Lock } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { useApiMutation } from '@/services/query';
 import { getApiClient } from '@qzda/web-api';
-import { Button, Input, Badge, toast } from '@qzda/web-ui';
+import { toast } from '@qzda/web-ui';
 import { useUiStore } from '@/stores/uiStore';
 import { isDemoApiMode } from '@/lib/api-mode';
-import { Bot, ShieldCheck, Sun, Moon, Gauge } from 'lucide-react';
 import type { LoginRequest, LoginResponse } from '@qzda/web-types';
 import { BrandLogo } from '@/components/brand';
-import { MfaCodeField } from './components/MfaCodeField';
+import { LoginBrandPanel, type LoginHeroBullet, type LoginHeroStat } from './components/LoginBrandPanel';
+import { LoginCredentialsForm } from './components/LoginCredentialsForm';
 import { ExperienceRoleButtons } from './components/ExperienceRoleButtons';
 
 interface OidcLoginStart {
@@ -21,6 +22,36 @@ interface OidcLoginStart {
 // 仅开发态预填体验账号；生产构建中两者折叠为空串，不进入产物。
 const DEV_PREFILL_EMAIL = import.meta.env.DEV ? 'admin@acme.com' : '';
 const DEV_PREFILL_PASSWORD = import.meta.env.DEV ? 'demo123456' : '';
+
+const HERO_BULLETS: LoginHeroBullet[] = [
+  {
+    Icon: ShieldCheck,
+    title: '安全零信任',
+    desc: '工作区硬隔离、双签会签、职责分离，写路径逐条策略判定。',
+  },
+  {
+    Icon: Bot,
+    title: '先进生产力',
+    desc: '数字伙伴按岗位装配上岗，人机在受控边界内协同完成重复性工作。',
+  },
+  {
+    Icon: Gauge,
+    title: '成本新范式',
+    desc: '每一次协同都可度量：模型路由按难度分档，用量归属到人与工作区。',
+  },
+];
+
+const HERO_STATS: LoginHeroStat[] = [
+  { value: '16', label: '一级功能模块' },
+  { value: '10', label: '开箱知识包' },
+  { value: '21', label: '流程模板' },
+];
+
+const TRUST_ITEMS = [
+  { label: '持续验证', sub: '运行时逐次判定', Icon: ShieldCheck },
+  { label: '权限隔离', sub: '工作区硬边界', Icon: Lock },
+  { label: '全程审计', sub: '证据只读追溯', Icon: ScrollText },
+];
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -75,114 +106,76 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="grid h-screen w-screen place-items-center bg-[var(--bg-elevated)] px-4">
-      {/* 主题切换按钮 */}
-      <button
-        onClick={toggleTheme}
-        className="absolute right-6 top-6 grid h-9 w-9 place-items-center rounded-md border border-[var(--border)] bg-[var(--bg)] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--bg-hover)] shadow-sm"
-        title={theme === 'light' ? '切换到深色' : '切换到浅色'}
-      >
-        {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-      </button>
+    <div className="login-page relative h-screen w-screen overflow-x-hidden overflow-y-auto">
+      <div className="grid min-h-full grid-cols-1 md:grid-cols-[3fr_2fr]">
+        <LoginBrandPanel
+          product="企智搭 · 数字伙伴平台"
+          tagline="数字伙伴平台"
+          badge="DIGITAL PARTNER · 工作区门禁"
+          title1="安全零信任"
+          title2="驱动先进生产力"
+          subtitle="把大模型、企业知识、技能与工作流装配为可上岗的数字伙伴，在受控边界内完成协作、执行与审计。"
+          bullets={HERO_BULLETS}
+          stats={HERO_STATS}
+        />
 
-      <div className="grid w-full max-w-[920px] grid-cols-1 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)] shadow-xl md:grid-cols-2">
-        {/* 左侧品牌 */}
-        <div className="relative hidden flex-col justify-between bg-gradient-to-br from-[var(--brand)] via-[#5b4cdb] to-[var(--purple)] p-10 text-white md:flex">
-          <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
-          <div className="absolute -bottom-16 -left-8 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
+        <main className="login-sheet relative flex min-h-full flex-col">
+          <button
+            onClick={toggleTheme}
+            aria-label={theme === 'light' ? '切换到深色' : '切换到浅色'}
+            title={theme === 'light' ? '切换到深色' : '切换到浅色'}
+            className="absolute right-5 top-5 z-30 grid h-9 w-9 place-items-center rounded-full border border-[var(--border)] text-[var(--text-muted)] transition-colors hover:text-[var(--text)] hover:bg-[var(--bg-hover)] md:right-7 md:top-7"
+          >
+            {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+          </button>
 
-          <div className="relative">
-            <div className="mb-8 flex items-center gap-3.5">
-              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.12)]">
-                <BrandLogo className="h-8 w-8" />
+          <div className="flex flex-1 items-start justify-center px-6 py-16 sm:px-8 md:items-center xl:px-12 2xl:px-14">
+            <div className="w-full max-w-[26rem] xl:max-w-[28rem]">
+              <div className="mb-8 flex items-center gap-2.5 md:hidden">
+                <BrandLogo variant="icon" className="h-9 w-9" />
+                <span className="text-base font-bold text-[var(--text)]">企智搭 · 数字伙伴平台</span>
               </div>
-              <div className="min-w-0">
-                <div className="text-[22px] font-bold leading-none tracking-tight">企智搭</div>
-                <div className="mt-1.5 flex items-center text-[12px] text-white/80">
-                  <span className="font-semibold tracking-[0.22em] text-[#FFC58A]">QIZHIDA</span>
-                  <span className="mx-1.5 text-white/40">·</span>
-                  <span>数字伙伴平台</span>
-                </div>
+
+              <header className="mb-8">
+                <p className="login-kicker text-[var(--text-muted)]">WORKSPACE GATE</p>
+                <h1 className="login-sheet-title mt-3 text-[34px] leading-none text-[var(--text)]">欢迎登录</h1>
+                <p className="mt-3 max-w-[34ch] text-[13px] leading-6 text-[var(--text-muted)]">
+                  使用已授权的企业账号登录平台，进入您的工作区。
+                </p>
+              </header>
+
+              <LoginCredentialsForm
+                email={email}
+                setEmail={setEmail}
+                password={password}
+                setPassword={setPassword}
+                mfa={mfa}
+                setMfa={setMfa}
+                submit={submit}
+                isPending={mut.isPending}
+                oidcPending={oidcPending}
+                onStartOidc={startOidc}
+                showOidc={!isDemoApiMode()}
+              />
+
+              <div className="mt-8">
+                <ExperienceRoleButtons onPick={chooseRole} />
+              </div>
+
+              <div id="security" className="mt-8 border-t border-[var(--border)] pt-5">
+                <ul className="login-trust flex flex-wrap items-center gap-x-5 gap-y-2">
+                  {TRUST_ITEMS.map(({ label, sub, Icon }) => (
+                    <li key={label} className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+                      <Icon className="h-3 w-3 text-[var(--brand)]" />
+                      <span className="text-[var(--text-secondary)]">{label}</span>
+                      <span>{sub}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
-
-            <h1 className="mb-3 text-[28px] font-bold leading-tight tracking-tight">
-              安全零信任
-              <br />
-              驱动<span className="bg-gradient-to-r from-white via-yellow-100 to-white bg-clip-text text-transparent">先进生产力</span>
-            </h1>
-            <p className="text-sm opacity-90 leading-relaxed">
-              以持续验证守住身份、权限、数据与执行边界，
-              <br />
-              让数字伙伴在受控协同中创造可衡量的业务价值。
-              <br />
-              以能力复用与精细化用量治理，重构智能执行成本。
-            </p>
           </div>
-
-          <div className="relative text-xs opacity-95">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4" /> 安全零信任 · 持续验证 · 全程审计
-              </div>
-              <div className="flex items-center gap-2">
-                <Bot className="h-4 w-4" /> 先进生产力 · 人机协同 · 受控执行
-              </div>
-              <div className="flex items-center gap-2">
-                <Gauge className="h-4 w-4" /> 成本新范式 · 用量治理 · 价值可度量
-              </div>
-            </div>
-            <div className="mt-[100px] flex gap-1.5">
-              <Badge tone="brand" className="bg-white/20 text-white">持续验证</Badge>
-              <Badge tone="brand" className="bg-white/20 text-white">人机协同</Badge>
-              <Badge tone="brand" className="bg-white/20 text-white">成本治理</Badge>
-            </div>
-          </div>
-        </div>
-
-        {/* 右侧表单 */}
-        <form className="flex flex-col justify-center p-8 md:p-10" onSubmit={submit}>
-          <div className="mb-1 flex items-center gap-2 md:hidden">
-            <div className="flex h-9 w-9 items-center justify-center">
-              <BrandLogo className="h-9 w-9" />
-            </div>
-            <span className="text-base font-bold">企智搭 · 数字伙伴平台</span>
-          </div>
-
-          <h2 className="mb-1 text-xl font-bold text-[var(--text)]">欢迎登录</h2>
-          <p className="mb-6 text-xs text-[var(--text-muted)]">使用已授权的企业账号登录平台。</p>
-
-          <label className="mb-1.5 text-xs font-medium text-[var(--text-secondary)]">企业邮箱</label>
-          <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" className="mb-4" />
-
-          <label className="mb-1.5 text-xs font-medium text-[var(--text-secondary)]">密码</label>
-          <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="mb-4" />
-
-          <MfaCodeField value={mfa} onChange={setMfa} />
-
-          <div className="mb-5 flex items-center justify-between text-xs">
-            <label className="flex items-center gap-1.5 text-[var(--text-muted)] cursor-pointer">
-              <input type="checkbox" defaultChecked className="accent-[var(--brand)]" /> 在本设备保持登录状态
-            </label>
-            <a className="text-[var(--brand)] hover:underline" href="#">忘记密码？</a>
-          </div>
-
-          <Button type="submit" loading={mut.isPending} className="w-full">
-            登录平台
-          </Button>
-
-          {!isDemoApiMode() && (
-            <Button type="button" variant="outline" loading={oidcPending} onClick={startOidc} className="mt-3 w-full">
-              企业账号登录（OIDC）
-            </Button>
-          )}
-
-          <ExperienceRoleButtons onPick={chooseRole} />
-
-          <div className="mt-5 text-center text-[11px] text-[var(--text-muted)]">
-            登录即表示您已阅读并同意 <a className="text-[var(--brand)] hover:underline" href="#">《用户协议》</a> 与 <a className="text-[var(--brand)] hover:underline" href="#">《隐私政策》</a>
-          </div>
-        </form>
+        </main>
       </div>
     </div>
   );

@@ -13321,3 +13321,149 @@ a:focus-visible,
 
 /* 同一 turn 内的块(思考 / 工具 / 答复)左边缘对齐,间距由 .bubble-stack 的 gap 控制;
    跨 turn 之间的间距由 CopilotPage.Messages.tsx 外层容器的 gap 承担。 */
+
+/* =============================================================
+ * Login page · 全屏分栏(左 6 / 右 4)
+ * -------------------------------------------------------------
+ * 结构参考「门禁账册」登录页:
+ *   左侧品牌舞台 —— 标识 → 眉标 → 主标题 → 副文案 → 编号要点 → 指标行
+ *   右侧表单 sheet —— 眉标 → 大标题 → 凭据 → 主按钮 → 次入口 → 协议
+ * 配色一律走平台自身 token,不复制参考页色板。
+ * ============================================================= */
+.login-page {
+  --login-sheet-bg: var(--bg);
+  --login-fg: var(--text);
+  --login-fg-soft: var(--text-secondary);
+  --login-fg-muted: var(--text-muted);
+  --login-accent: var(--brand);
+  --login-rule: var(--border-strong);
+  --login-mark: color-mix(in srgb, var(--brand) 24%, transparent);
+  --login-star: color-mix(in srgb, var(--text) 28%, transparent);
+  --login-star-bright: color-mix(in srgb, var(--brand) 52%, transparent);
+  --login-serif: "Songti SC", "Source Han Serif SC", "Noto Serif SC", "STSong", "PMingLiU", Georgia, serif;
+  background: var(--login-sheet-bg);
+  color: var(--login-fg);
+}
+
+/* ── 左:品牌舞台 ── */
+.login-stage {
+  background:
+    radial-gradient(520px 320px at 14% 8%, color-mix(in srgb, var(--brand) 13%, transparent), transparent 70%),
+    radial-gradient(620px 380px at 94% 96%, color-mix(in srgb, var(--purple) 15%, transparent), transparent 64%),
+    linear-gradient(168deg, var(--bg-elevated) 0%, color-mix(in srgb, var(--brand) 7%, var(--bg-elevated)) 56%, color-mix(in srgb, var(--purple) 9%, var(--bg-elevated)) 100%);
+  color: var(--login-fg);
+}
+:root.dark .login-stage {
+  background:
+    radial-gradient(680px 400px at 10% -6%, color-mix(in srgb, var(--brand) 30%, transparent), transparent 60%),
+    radial-gradient(560px 340px at 96% 108%, color-mix(in srgb, var(--purple) 22%, transparent), transparent 58%),
+    linear-gradient(168deg, var(--bg-elevated) 0%, color-mix(in srgb, var(--brand) 12%, var(--bg)) 56%, var(--bg) 100%);
+}
+.login-stars,
+.login-stars-bright {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-repeat: repeat;
+}
+.login-stars {
+  background-image:
+    radial-gradient(1px 1px at 18px 28px, var(--login-star) 50%, transparent 52%),
+    radial-gradient(1px 1px at 72px 84px, var(--login-star) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 132px 22px, var(--login-star) 50%, transparent 52%),
+    radial-gradient(1px 1px at 196px 96px, var(--login-star) 50%, transparent 52%),
+    radial-gradient(1px 1px at 36px 148px, var(--login-star) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 108px 164px, var(--login-star) 50%, transparent 52%),
+    radial-gradient(1px 1px at 168px 136px, var(--login-star) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 244px 48px, var(--login-star) 50%, transparent 52%);
+  background-size: 280px 210px;
+}
+.login-stars-bright {
+  background-image:
+    radial-gradient(circle at 70px 46px, var(--login-star-bright) 0 1.1px, transparent 3.2px),
+    radial-gradient(circle at 210px 120px, var(--login-star-bright) 0 1.3px, transparent 3.6px),
+    radial-gradient(circle at 340px 74px, var(--login-star-bright) 0 1px, transparent 2.8px),
+    radial-gradient(circle at 120px 250px, var(--login-star-bright) 0 1.2px, transparent 3.4px),
+    radial-gradient(circle at 280px 290px, var(--login-star-bright) 0 1.4px, transparent 3.8px);
+  background-size: 480px 360px;
+  animation: loginTwinkle 5.6s ease-in-out infinite;
+}
+@keyframes loginTwinkle {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-stars-bright { animation: none; }
+}
+.login-display {
+  font-family: var(--login-serif);
+  font-weight: 600;
+  font-size: clamp(34px, 2.3vw, 54px);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+.login-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+}
+.login-sheet {
+  background: var(--login-sheet-bg);
+  color: var(--text);
+}
+.login-sheet-title {
+  font-family: var(--login-serif);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ── 右:表单 sheet ── */
+.login-page .login-field input {
+  height: 46px;
+  border-radius: 0;
+  border-width: 0 0 1px;
+  border-style: solid;
+  border-color: var(--login-rule);
+  background: transparent;
+  padding-left: 0;
+  padding-right: 2.4rem;
+  box-shadow: none;
+}
+.login-page .login-field input:focus {
+  border-color: var(--brand);
+  box-shadow: none;
+  outline: none;
+}
+.login-page :focus-visible {
+  outline-color: var(--brand);
+}
+.login-cta {
+  height: 48px !important;
+  border-radius: 8px !important;
+  letter-spacing: 0.14em;
+}
+.login-demo-chip {
+  border-radius: 6px !important;
+}
+.login-trust {
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+@keyframes loginRise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.login-rise > * {
+  animation: loginRise 0.72s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.login-rise > *:nth-child(1) { animation-delay: 40ms; }
+.login-rise > *:nth-child(2) { animation-delay: 120ms; }
+.login-rise > *:nth-child(3) { animation-delay: 200ms; }
+.login-rise > *:nth-child(4) { animation-delay: 280ms; }
+.login-rise > *:nth-child(5) { animation-delay: 360ms; }
+
+@keyframes loginSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}

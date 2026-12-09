@@ -7,5 +7,4 @@ export { AuthBootstrap } from './AuthBootstrap';
 export { useLogout, type LogoutSource } from './hooks/useLogout';
 export { useReauthPrompt, type ReauthPromptKind } from './hooks/useReauthPrompt';
 export { SignOutMenuItem } from './components/SignOutMenuItem';
-export { MfaCodeField } from './components/MfaCodeField';
 export { ExperienceRoleButtons } from './components/ExperienceRoleButtons';
