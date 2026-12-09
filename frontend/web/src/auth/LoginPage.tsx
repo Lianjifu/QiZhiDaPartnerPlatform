@@ -139,7 +139,7 @@ export default function LoginPage() {
               <header className="mb-8">
                 <p className="login-kicker text-[var(--text-muted)]">WORKSPACE GATE</p>
                 <h1 className="login-sheet-title mt-3 text-[34px] leading-none text-[var(--text)]">欢迎登录</h1>
-                <p className="mt-3 max-w-[34ch] text-[13px] leading-6 text-[var(--text-muted)]">
+                <p className="mt-3 text-[13px] leading-6 text-[var(--text-muted)]">
                   使用已授权的企业账号登录平台，进入您的工作区。
                 </p>
               </header>
